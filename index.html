@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Hify</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --bg:#030307; --pink:#e91e8c; --purple:#9c27b0;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:var(--bg);font-family:var(--font);color:#fff;overflow:hidden}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;overflow:hidden}
+#splashCanvas{position:absolute;inset:0;pointer-events:none}
+.splash-inner{position:relative;z-index:10;display:flex;flex-direction:column;align-items:center}
+.splash-box{
+  width:100px;height:100px;border-radius:32px;
+  background:rgba(255,255,255,0.04);
+  border:1.5px solid rgba(255,255,255,0.08);
+  border-bottom-color:rgba(233,30,140,0.3);
+  border-right-color:rgba(156,39,176,0.3);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 30px 60px rgba(0,0,0,0.5);
+  opacity:0;transform:scale(0.7);
+  animation:boxIn 0.9s cubic-bezier(0.16,1,0.3,1) 5s forwards;
+  overflow:hidden;position:relative;
+}
+.splash-box::after{
+  content:'';position:absolute;top:-50%;left:-150%;width:200%;height:200%;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,0.12) 50%,transparent 65%);
+  animation:sheen 1.5s ease 5.8s forwards;
+}
+@keyframes sheen{0%{left:-150%}100%{left:130%}}
+@keyframes boxIn{0%{opacity:0;transform:scale(0.6);filter:blur(16px)}60%{opacity:1;transform:scale(1.05)}100%{opacity:1;transform:scale(1)}}
+.splash-box svg{width:34px;height:34px;fill:none;stroke:url(#sg);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 12px rgba(233,30,140,0.5));opacity:0;animation:svgIn 0.6s ease 5.5s forwards}
+@keyframes svgIn{to{opacity:1}}
+.splash-name{margin-top:22px;font-size:32px;font-weight:800;letter-spacing:6px;background:linear-gradient(180deg,#fff,#ddd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;opacity:0;animation:txtIn 1s cubic-bezier(0.16,1,0.3,1) 5.5s forwards}
+.splash-tag{margin-top:10px;font-size:11px;letter-spacing:3.5px;color:rgba(255,255,255,0.3);opacity:0;animation:txtIn 1s cubic-bezier(0.16,1,0.3,1) 5.8s forwards}
+@keyframes txtIn{0%{opacity:0;filter:blur(12px);transform:translateY(12px)}70%{opacity:1}100%{opacity:1;transform:translateY(0)}}
+
+/* Floating messages on splash */
+.splash-msg{
+  position:absolute;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);
+  border-radius:16px;padding:9px 14px;font-size:13px;color:rgba(255,255,255,0.8);
+  display:flex;align-items:center;gap:8px;opacity:0;filter:blur(8px);
+  backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,0.2);
+}
+.splash-msg i{font-size:12px;opacity:0.6}
+.sm1{top:28%;left:8%;animation:smFloat 2.5s cubic-bezier(0.16,1,0.3,1) 2s forwards}
+.sm2{top:38%;right:6%;animation:smFloat 2.5s cubic-bezier(0.16,1,0.3,1) 2.4s forwards}
+.sm3{top:55%;left:10%;animation:smFloat 2.5s cubic-bezier(0.16,1,0.3,1) 2.8s forwards}
+.sm4{top:64%;right:8%;animation:smFloat 2.5s cubic-bezier(0.16,1,0.3,1) 3.2s forwards}
+@keyframes smFloat{0%{opacity:0;filter:blur(10px);transform:translateY(20px)}25%{opacity:1;filter:blur(0);transform:translateY(0)}80%{opacity:0.8}100%{opacity:0;transform:translateY(-15px)}}
+
+/* Ambient glow */
+.amb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none;opacity:0}
+.amb1{width:60vw;height:60vw;background:radial-gradient(circle,rgba(233,30,140,0.1),transparent 70%);animation:ambIn 5s ease 1s forwards}
+.amb2{width:50vw;height:50vw;background:radial-gradient(circle,rgba(156,39,176,0.08),transparent 70%);animation:ambIn 5s ease 1.5s forwards}
+@keyframes ambIn{0%{opacity:0}50%{opacity:1}100%{opacity:0.4}}
+.splash-exit{opacity:0!important;transform:scale(1.02)!important;filter:blur(14px)!important;transition:all 1s cubic-bezier(0.16,1,0.3,1)!important;pointer-events:none!important}
+
+/* MAIN APP */
+#app{display:none;position:fixed;inset:0;flex-direction:column}
+
+/* LOGIN */
+#loginPage{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;padding:24px;
+  background:radial-gradient(ellipse at 20% 50%,rgba(233,30,140,0.07),transparent 50%),
+             radial-gradient(ellipse at 80% 20%,rgba(156,39,176,0.07),transparent 50%);
+  animation:fadeUp 0.6s ease forwards;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.card{
+  background:rgba(255,255,255,0.04);backdrop-filter:blur(24px);
+  border:1px solid rgba(233,30,140,0.25);border-radius:28px;
+  padding:40px 30px;width:100%;max-width:380px;
+  box-shadow:0 0 60px rgba(233,30,140,0.10);
+}
+.logo-wrap{text-align:center;margin-bottom:32px}
+.logo-icon{font-size:44px;display:block;margin-bottom:10px;animation:float 3s ease-in-out infinite}
+.logo-icon i{background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.app-name{font-size:40px;font-weight:800;letter-spacing:2px;background:linear-gradient(135deg,var(--pink),var(--purple),var(--pink));background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shim 3s linear infinite}
+@keyframes shim{0%{background-position:0%}100%{background-position:200%}}
+.app-tag{color:rgba(255,255,255,0.35);font-size:12px;margin-top:5px;letter-spacing:1px}
+.fields{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.inp-wrap{position:relative}
+.inp-ic{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,0.3);font-size:14px;pointer-events:none}
+.inp{
+  width:100%;padding:14px 18px 14px 46px;border-radius:14px;
+  border:1px solid rgba(233,30,140,0.25);background:rgba(255,255,255,0.04);
+  color:#fff;font-size:15px;outline:none;font-family:var(--font);
+  transition:border-color 0.3s,box-shadow 0.3s;
+}
+.inp:focus{border-color:var(--pink);box-shadow:0 0 20px rgba(233,30,140,0.15);background:rgba(233,30,140,0.05)}
+.inp::placeholder{color:rgba(255,255,255,0.25)}
+.btn-primary{
+  width:100%;padding:15px;border-radius:14px;border:none;
+  background:linear-gradient(135deg,var(--pink),var(--purple));
+  color:#fff;font-size:15px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 6px 28px rgba(233,30,140,0.35);
+  font-family:var(--font);transition:transform 0.2s;
+}
+.btn-primary:active{transform:scale(0.97)}
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0}
+.divider span{flex:1;height:1px;background:rgba(255,255,255,0.07)}
+.divider p{font-size:12px;color:rgba(255,255,255,0.3)}
+.hint{text-align:center;font-size:12px;color:rgba(255,255,255,0.25);line-height:1.7;margin-top:12px}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(16px);
+  background:rgba(16,16,32,0.95);border:1px solid rgba(233,30,140,0.35);
+  backdrop-filter:blur(20px);color:#fff;padding:10px 22px;
+  border-radius:25px;font-size:13px;opacity:0;transition:all 0.3s;
+  z-index:99999;pointer-events:none;white-space:nowrap;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="amb amb1"></div>
+  <div class="amb amb2"></div>
+  <canvas id="splashCanvas"></canvas>
+
+  <!-- Floating messages -->
+  <div class="splash-msg sm1"><i class="fa-solid fa-shield-heart"></i> Take care</div>
+  <div class="splash-msg sm2"><i class="fa-solid fa-house"></i> Reached home?</div>
+  <div class="splash-msg sm3"><i class="fa-solid fa-heart"></i> I'm here for you</div>
+  <div class="splash-msg sm4"><i class="fa-solid fa-clock"></i> Waiting for reply...</div>
+
+  <div class="splash-inner">
+    <div class="splash-box">
+      <svg viewBox="0 0 32 32">
+        <defs>
+          <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="50%" stop-color="#e91e8c"/>
+            <stop offset="100%" stop-color="#9c27b0"/>
+          </linearGradient>
+        </defs>
+        <path d="M9 5V27M23 5V27M9 16H23"/>
+      </svg>
+    </div>
+    <div class="splash-name">HIFY</div>
+    <div class="splash-tag">EVERY MESSAGE CARRIES A FEELING</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- LOGIN PAGE -->
+  <div id="loginPage">
+    <div class="card">
+      <div class="logo-wrap">
+        <span class="logo-icon"><i class="fa-solid fa-comments"></i></span>
+        <div class="app-name">Hify</div>
+        <div class="app-tag">Private chats for friends &amp; family</div>
+      </div>
+      <div class="fields">
+        <div class="inp-wrap">
+          <span class="inp-ic"><i class="fa-solid fa-user"></i></span>
+          <input class="inp" id="nameInp" type="text" placeholder="Apna naam daalo" autocomplete="off"/>
+        </div>
+        <div class="inp-wrap">
+          <span class="inp-ic"><i class="fa-solid fa-phone"></i></span>
+          <input class="inp" id="phoneInp" type="tel" placeholder="Phone number (10 digits)" autocomplete="off" maxlength="10"/>
+        </div>
+        <div class="inp-wrap">
+          <span class="inp-ic"><i class="fa-solid fa-lock"></i></span>
+          <input class="inp" id="passInp" type="password" placeholder="Password banao" autocomplete="off"/>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="doLogin()">
+        <i class="fa-solid fa-right-to-bracket"></i> Login / Sign Up
+      </button>
+      <div class="hint">
+        Pehli baar? Account apne aap ban jayega.<br>
+        Next time sirf number + password se login karo.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- PARTICLE CANVAS SCRIPT -->
+<script>
+(function(){
+  const canvas = document.getElementById('splashCanvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, particles = [], animId;
+
+  function resize(){
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  class P {
+    constructor(burst){
+      this.reset(burst);
+    }
+    reset(burst){
+      this.x = W/2 + (Math.random()-0.5)*10;
+      this.y = H*0.44 + (Math.random()-0.5)*10;
+      if(burst){
+        const a = Math.random()*Math.PI*2;
+        const s = Math.random()*3+0.5;
+        this.vx = Math.cos(a)*s;
+        this.vy = Math.sin(a)*s;
+        this.life = 1;
+        this.decay = Math.random()*0.018+0.01;
+        this.size  = Math.random()*2.5+0.8;
+        this.color = Math.random()>0.5?'#e91e8c':Math.random()>0.5?'#9c27b0':'#fff';
+      } else {
+        const a = Math.random()*Math.PI*2, r = Math.random()*160+60;
+        this.x = W/2 + Math.cos(a)*r;
+        this.y = H*0.44 + Math.sin(a)*r;
+        this.vx = (W/2 - this.x)*0.04;
+        this.vy = (H*0.44 - this.y)*0.04;
+        this.life = Math.random()*0.6+0.3;
+        this.decay = 0.004;
+        this.size  = Math.random()*1.5+0.5;
+        this.color = '#fff';
+      }
+    }
+    update(){
+      this.x += this.vx;
+      this.y += this.vy;
+      this.vx *= 0.97;
+      this.vy *= 0.97;
+      this.life -= this.decay;
+    }
+    draw(){
+      if(this.life<=0) return;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, this.life);
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI*2);
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = this.color;
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  // Burst at t=1.2s
+  setTimeout(()=>{
+    for(let i=0;i<60;i++) particles.push(new P(true));
+  }, 1200);
+  // Implode at t=4.5s
+  setTimeout(()=>{
+    for(let i=0;i<80;i++) particles.push(new P(false));
+  }, 4500);
+  // Another burst at t=5s
+  setTimeout(()=>{
+    for(let i=0;i<50;i++) particles.push(new P(true));
+  }, 5000);
+
+  // Ambient ambient
+  const ambTimer = setInterval(()=>{
+    if(particles.length < 120){
+      const p = new P(false);
+      p.x = Math.random()*W;
+      p.y = H + 5;
+      p.vx = (Math.random()-0.5)*0.5;
+      p.vy = -Math.random()*0.8-0.2;
+      p.decay = 0.003;
+      particles.push(p);
+    }
+  }, 100);
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p=>{ p.update(); p.draw(); });
+    animId = requestAnimationFrame(loop);
+  }
+  loop();
+
+  // Exit splash after 7.5s
+  setTimeout(()=>{
+    document.getElementById('splash').classList.add('splash-exit');
+    clearInterval(ambTimer);
+    setTimeout(()=>{
+      cancelAnimationFrame(animId);
+      document.getElementById('splash').remove();
+      const app = document.getElementById('app');
+      app.style.display = 'flex';
+      app.style.flexDirection = 'column';
+      initApp();
+    }, 1000);
+  }, 7500);
+})();
+</script>
+
+<!-- FIREBASE + APP LOGIC -->
+<script type="module">
+import { initializeApp }      from "https://www.gstatic.com/firebasejs/10.7.0/firebase-app.js";
+import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.7.0/firebase-database.js";
+
+const FC = {
+  apiKey:"AIzaSyCyLsTl2M8sKllQPLHAtmlJzuMBAng9bY",
+  authDomain:"hify-ydaabhi.firebaseapp.com",
+  databaseURL:"https://hify-ydaabhi-default-rtdb.firebaseio.com",
+  projectId:"hify-ydaabhi",
+  storageBucket:"hify-ydaabhi.firebasestorage.app",
+  messagingSenderId:"84103990623",
+  appId:"1:84103990623:web:89a45ae75b47ba15b0baea"
+};
+const app = initializeApp(FC);
+const db  = getDatabase(app);
+
+function toast(msg, type=''){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._t);
+  t._t = setTimeout(()=> t.className = '', 2600);
+}
+
+window.initApp = function(){
+  // Check if already logged in
+  const saved = localStorage.getItem('hifyUser');
+  if(saved){
+    // Go straight to chat
+    window.location.href = 'chat.html';
+  } else {
+    document.getElementById('loginPage').style.display = 'flex';
+  }
+};
+
+window.doLogin = async function(){
+  const name  = document.getElementById('nameInp').value.trim();
+  const phone = document.getElementById('phoneInp').value.trim().replace(/\D/g,'');
+  const pass  = document.getElementById('passInp').value.trim();
+
+  if(!name)          { toast('Naam daalo'); return; }
+  if(phone.length!==10){ toast('10 digit ka number daalo'); return; }
+  if(pass.length < 4){ toast('Password kam se kam 4 characters ka ho'); return; }
+
+  try {
+    const snap = await get(ref(db,'users/'+phone));
+    if(snap.exists()){
+      // Existing user — verify password
+      const userData = snap.val();
+      if(userData.password !== btoa(pass)){
+        toast('Password galat hai'); return;
+      }
+      // Update online status
+      await update(ref(db,'users/'+phone),{ online:true, lastSeen:Date.now() });
+      localStorage.setItem('hifyUser', JSON.stringify({ name:userData.name, phone, about:userData.about||'' }));
+    } else {
+      // New user — create account
+      const newUser = { name, phone, password:btoa(pass), about:'Hey there! I am using Hify.', online:true, lastSeen:Date.now(), joinedAt:Date.now() };
+      await set(ref(db,'users/'+phone), newUser);
+      localStorage.setItem('hifyUser', JSON.stringify({ name, phone, about:'Hey there! I am using Hify.' }));
+    }
+    toast('Welcome to Hify!');
+    setTimeout(()=> window.location.href = 'chat.html', 800);
+  } catch(e){
+    toast('Connection error. Check internet.');
+    console.error(e);
+  }
+};
+</script>
+</body>
+</html>

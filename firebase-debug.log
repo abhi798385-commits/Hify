@@ -1,0 +1,125 @@
+[debug] [2026-06-24T18:52:36.372Z] ----------------------------------------------------------------------
+[debug] [2026-06-24T18:52:36.378Z] Command:       /data/data/com.termux/files/usr/bin/node /data/data/com.termux/files/usr/bin/firebase init hosting --token 4/0AdkVLPz2JNrrgHBpSB2NROkJ3heBfyUAuG9O0b96ViBLEirrj5wtoFelkEQXcOv04yH10w
+[debug] [2026-06-24T18:52:36.379Z] CLI Version:   15.22.1
+[debug] [2026-06-24T18:52:36.380Z] Platform:      android
+[debug] [2026-06-24T18:52:36.380Z] Node Version:  v26.3.1
+[debug] [2026-06-24T18:52:36.380Z] Detected Agent: unknown
+[debug] [2026-06-24T18:52:36.381Z] Time:          Thu Jun 25 2026 00:22:36 GMT+0530 (India Standard Time)
+[debug] [2026-06-24T18:52:36.381Z] ----------------------------------------------------------------------
+[debug] 
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  /storage/emulated/0/Download/hify-website
+
+Before we get started, keep in mind:
+
+  * You are currently outside your home directory
+
+[info] 
+=== Project Setup
+[info] 
+[info] First, let's associate this project directory with a Firebase project.
+[info] You can create multiple project aliases by running firebase use --add, 
+[info] 
+[debug] [2026-06-24T18:53:10.417Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-06-24T18:53:10.419Z] > authorizing via --token option
+[warn] ⚠  Authenticating with `--token` is deprecated and will be removed in a future major version of `firebase-tools`. Instead, use a service account key with `GOOGLE_APPLICATION_CREDENTIALS`: https://cloud.google.com/docs/authentication/getting-started 
+[debug] [2026-06-24T18:53:10.432Z] No OAuth tokens found
+[debug] [2026-06-24T18:53:10.433Z] No OAuth tokens found
+[debug] [2026-06-24T18:53:10.434Z] > refreshing access token with scopes: []
+[debug] [2026-06-24T18:53:10.442Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-06-24T18:53:10.442Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[error] Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+[debug] [2026-06-24T18:53:11.582Z] Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+[debug] [2026-06-24T18:53:11.586Z] FirebaseError: Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+    at invalidCredentialError (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/auth.js:176:12)
+    at refreshTokens (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/auth.js:589:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async getAccessToken (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/apiv2.js:52:18)
+    at async Client.addAuthHeader (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/apiv2.js:182:21)
+    at async Client.request (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/apiv2.js:129:34)
+    at async getProjectPage (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/management/projects.js:287:17)
+    at async getFirebaseProjectPage (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/management/projects.js:304:23)
+    at async selectProjectInteractively (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/management/projects.js:150:41)
+    at async Object.doSetup (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/init/features/project.js:56:24)
+[error] 
+[error] Error: Failed to list Firebase projects. See firebase-debug.log for more info.
+[debug] [2026-06-24T18:53:32.567Z] ----------------------------------------------------------------------
+[debug] [2026-06-24T18:53:32.573Z] Command:       /data/data/com.termux/files/usr/bin/node /data/data/com.termux/files/usr/bin/firebase init hosting --token 4/0AdkVLPz2JNrrgHBpSB2NROkJ3heBfyUAuG9O0b96ViBLEirrj5wtoFelkEQXcOv04yH10w
+[debug] [2026-06-24T18:53:32.574Z] CLI Version:   15.22.1
+[debug] [2026-06-24T18:53:32.574Z] Platform:      android
+[debug] [2026-06-24T18:53:32.574Z] Node Version:  v26.3.1
+[debug] [2026-06-24T18:53:32.575Z] Detected Agent: unknown
+[debug] [2026-06-24T18:53:32.575Z] Time:          Thu Jun 25 2026 00:23:32 GMT+0530 (India Standard Time)
+[debug] [2026-06-24T18:53:32.575Z] ----------------------------------------------------------------------
+[debug] 
+[info] 
+     ######## #### ########  ######## ########     ###     ######  ########
+     ##        ##  ##     ## ##       ##     ##  ##   ##  ##       ##
+     ######    ##  ########  ######   ########  #########  ######  ######
+     ##        ##  ##    ##  ##       ##     ## ##     ##       ## ##
+     ##       #### ##     ## ######## ########  ##     ##  ######  ########
+
+You're about to initialize a Firebase project in this directory:
+
+  /storage/emulated/0/Download/hify-website
+
+Before we get started, keep in mind:
+
+  * You are currently outside your home directory
+
+[info] 
+=== Project Setup
+[info] 
+[info] First, let's associate this project directory with a Firebase project.
+[info] You can create multiple project aliases by running firebase use --add, 
+[info] 
+[info] i  If you want to create a project in a Google Cloud organization or folder, please use "firebase projects:create" instead, and return to this command when you've created the project. 
+[debug] [2026-06-24T18:53:38.504Z] > command requires scopes: ["email","openid","https://www.googleapis.com/auth/cloudplatformprojects.readonly","https://www.googleapis.com/auth/firebase","https://www.googleapis.com/auth/cloud-platform"]
+[debug] [2026-06-24T18:53:38.505Z] > authorizing via --token option
+[warn] ⚠  Authenticating with `--token` is deprecated and will be removed in a future major version of `firebase-tools`. Instead, use a service account key with `GOOGLE_APPLICATION_CREDENTIALS`: https://cloud.google.com/docs/authentication/getting-started 
+[debug] [2026-06-24T18:58:31.714Z] No OAuth tokens found
+[debug] [2026-06-24T18:58:31.718Z] No OAuth tokens found
+[debug] [2026-06-24T18:58:31.719Z] > refreshing access token with scopes: []
+[debug] [2026-06-24T18:58:31.734Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-06-24T18:58:31.735Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[error] Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+[debug] [2026-06-24T18:58:32.951Z] Couldn't check if project ID hify-app-abhi is available. Original error: FirebaseError: Failed to check if project ID is available. See firebase-debug.log for more info.
+[debug] [2026-06-24T18:58:44.293Z] No OAuth tokens found
+[debug] [2026-06-24T18:58:44.294Z] No OAuth tokens found
+[debug] [2026-06-24T18:58:44.294Z] > refreshing access token with scopes: []
+[debug] [2026-06-24T18:58:44.295Z] >>> [apiv2][query] POST https://www.googleapis.com/oauth2/v3/token [none]
+[debug] [2026-06-24T18:58:44.295Z] >>> [apiv2][body] POST https://www.googleapis.com/oauth2/v3/token [omitted]
+[error] Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+[debug] [2026-06-24T18:58:44.644Z] FirebaseError: Authentication Error: Your credentials are no longer valid. Please run firebase login --reauth
+
+For CI servers and headless environments, generate a new token with firebase login:ci
+    at invalidCredentialError (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/auth.js:176:12)
+    at refreshTokens (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/auth.js:589:15)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async getAccessToken (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/apiv2.js:52:18)
+    at async Client.addAuthHeader (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/apiv2.js:182:21)
+    at async Client.request (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/apiv2.js:129:34)
+    at async createCloudProject (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/management/projects.js:231:26)
+    at async createFirebaseProjectAndLog (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/management/projects.js:102:9)
+    at async Object.doSetup (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/init/features/project.js:64:24)
+    at async init (/data/data/com.termux/files/usr/lib/node_modules/firebase-tools/lib/init/index.js:98:13)
+[error] 
+[error] Error: Failed to create project. See firebase-debug.log for more info.

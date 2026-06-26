@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Hify Arena Network</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    :root {
+      --bg: #030307;
+      --pink: #e91e8c;
+      --purple: #9c27b0;
+      --glass: rgba(255, 255, 255, 0.03);
+      --border: rgba(233, 30, 140, 0.25);
+      --panel: #0a0a16;
+      --game-accent: #ffeb3b;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    body { background: var(--bg); color: #fff; min-height: 100vh; padding-bottom: 50px; overflow-y: auto; }
+
+    .arena-wrapper { max-width: 500px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+    
+    /* ROOM GENERATOR ACCENT */
+    .room-generator { background: linear-gradient(135deg, var(--panel), #140f2b); border: 1px solid var(--border); border-radius: 20px; padding: 20px; text-align: center; }
+    .room-code-display { font-size: 24px; font-weight: 800; letter-spacing: 5px; color: var(--game-accent); margin: 15px 0; background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; border: 1px dashed rgba(255,255,255,0.1); display: none; }
+    
+    .btn-action { width: 100%; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--pink), var(--purple)); color: #fff; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .btn-action:hover { opacity: 0.9; transform: scale(0.99); }
+
+    /* VOICE ENGINE BAR */
+    .voice-channel-bar { background: #0d1b2a; border: 1px solid rgba(0,229,255,0.2); border-radius: 16px; padding: 15px; display: flex; align-items: center; justify-content: space-between; }
+    .voice-user-nodes { display: flex; gap: 8px; }
+    .voice-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--purple); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; border: 2px solid #00e5ff; }
+    .mic-toggle { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.1); border: none; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .mic-toggle.muted { background: var(--pink); color: #fff; }
+
+    /* MINI GAME SELECTOR TABS */
+    .game-section { background: var(--panel); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 20px; }
+    .game-title { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-size: 16px; color: rgba(255,255,255,0.9); border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px; }
+
+    /* GAME 1: TIC TAC TOE CANVAS */
+    .ttt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 240px; margin: 0 auto; }
+    .ttt-cell { aspect-ratio: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; cursor: pointer; transition: 0.2s; }
+    .ttt-cell:hover { background: rgba(233, 30, 140, 0.1); }
+    .ttt-cell.x-filled { color: var(--pink); }
+    .ttt-cell.o-filled { color: #00e5ff; }
+
+    /* GAME 2: MEMORY CARD MATRICES */
+    .card-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px auto 0; max-width: 320px; }
+    .memory-card { aspect-ratio: 1; background: linear-gradient(135deg, var(--purple), #070712); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 18px; color: transparent; transition: transform 0.3s; }
+    .memory-card.flipped { color: var(--game-accent); background: #15152c; transform: rotateY(180deg); border-color: var(--game-accent); }
+  </style>
+</head>
+<body>
+
+  <div class="arena-wrapper">
+    
+    <div class="room-generator">
+      <div style="font-size: 30px; margin-bottom: 10px; color: var(--pink);"><i class="fa-solid fa-gamepad"></i></div>
+      <h3 style="font-weight: 800; letter-spacing: 1px;">PRIVATE ARENA ENGINE</h3>
+      <p style="font-size:12px; color:rgba(255,255,255,0.4); margin-bottom:15px;">Generate network token encryption node to play</p>
+      
+      <button class="btn-action" onclick="generateLobbyCode()"><i class="fa-solid fa-network-wired"></i> Synchronize Room Code</button>
+      <div class="room-code-display" id="lobby-code-target">H7X9B</div>
+    </div>
+
+    <div class="voice-channel-bar">
+      <div style="display:flex; flex-direction:column; gap:4px;">
+        <span style="font-size:13px; font-weight:700; color:#00e5ff;"><i class="fa-solid fa-satellite-dish"></i> Voice Node Active</span>
+        <p style="font-size:11px; color:rgba(255,255,255,0.4);">Lobby Match channel linked</p>
+      </div>
+      <div style="display:flex; align-items:center; gap:15px;">
+        <div class="voice-user-nodes">
+          <div class="voice-avatar">ME</div>
+          <div class="voice-avatar" style="background:#4caf50; border-color:transparent;">P2</div>
+        </div>
+        <button class="mic-toggle" id="mic-node" onclick="toggleMicSystem()"><i class="fa-solid fa-microphone"></i></button>
+      </div>
+    </div>
+
+    <div class="game-section">
+      <div class="game-title"><i class="fa-solid fa-border-all"></i> Tic-Tac-Toe Grid Matrix</div>
+      <div class="ttt-grid" id="ttt-matrix-board">
+        <div class="ttt-cell" onclick="handleCellTurn(this, 0)"></div>
+        <div class="ttt-cell" onclick="handleCellTurn(this, 1)"></div>
+        <div class="ttt-cell" onclick="handleCellTurn(this, 2)"></div>
+        <div class="ttt-cell" onclick="handleCellTurn(this, 3)"></div>
+        <div class="ttt-cell" onclick="handleCellTurn(this, 4)"></div>
+        <div class="ttt-cell" onclick="handleCellTurn(this, 5)"></div>
+        <div class="ttt-cell" onclick="handleCellTurn(this, 6)"></div>
+        <div class="ttt-cell" onclick="handleCellTurn(this, 7)"></div>
+        <div class="ttt-cell" onclick="handleCellTurn(this, 8)"></div>
+      </div>
+      <p style="font-size:11px; color:rgba(255,255,255,0.3); text-align:center; margin-top:12px;">Local operational turn engine active.</p>
+    </div>
+
+    <div class="game-section">
+      <div class="game-title"><i class="fa-solid fa-clone"></i> Card Matching Vector Clusters</div>
+      <div class="card-grid">
+        <div class="memory-card" onclick="flipCardNode(this)"><i class="fa-solid fa-diamond"></i></div>
+        <div class="memory-card" onclick="flipCardNode(this)"><i class="fa-solid fa-crown"></i></div>
+        <div class="memory-card" onclick="flipCardNode(this)"><i class="fa-solid fa-bolt"></i></div>
+        <div class="memory-card" onclick="flipCardNode(this)"><i class="fa-solid fa-shield"></i></div>
+        <div class="memory-card" onclick="flipCardNode(this)"><i class="fa-solid fa-bolt"></i></div>
+        <div class="memory-card" onclick="flipCardNode(this)"><i class="fa-solid fa-diamond"></i></div>
+        <div class="memory-card" onclick="flipCardNode(this)"><i class="fa-solid fa-shield"></i></div>
+        <div class="memory-card" onclick="flipCardNode(this)"><i class="fa-solid fa-crown"></i></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // State Tracking Properties
+    let currentLobbyCode = '';
+    let isMuted = false;
+    let currentTurnX = true; // X goes first
+
+    function generateLobbyCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let output = '';
+      for (let i = 0; i < 5; i++) {
+        output += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      const target = document.getElementById('lobby-code-target');
+      target.innerText = output;
+      target.style.display = 'block';
+    }
+
+    function toggleMicSystem() {
+      isMuted = !isMuted;
+      const btn = document.getElementById('mic-node');
+      if(isMuted) {
+        btn.classList.add('muted');
+        btn.innerHTML = '<i class="fa-solid fa-microphone-slash"></i>';
+      } else {
+        btn.classList.remove('muted');
+        btn.innerHTML = '<i class="fa-solid fa-microphone"></i>';
+      }
+    }
+
+    function handleCellTurn(cell, index) {
+      if(cell.innerText !== '') return; // Space already computed
+      
+      if(currentTurnX) {
+        cell.innerText = 'X';
+        cell.classList.add('x-filled');
+      } else {
+        cell.innerText = 'O';
+        cell.classList.add('o-filled');
+      }
+      currentTurnX = !currentTurnX;
+    }
+
+    function flipCardNode(card) {
+      card.classList.toggle('flipped');
+    }
+  </script>
+</body>
+</html>
